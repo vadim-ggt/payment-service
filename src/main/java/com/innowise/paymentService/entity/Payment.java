@@ -24,10 +24,10 @@ public class Payment {
     private String id;
 
     @Field("user_id")
-    private String userId;
+    private Long userId;
 
     @Field("order_id")
-    private String orderId;
+    private Long orderId;
 
     private PaymentStatus status;
 
