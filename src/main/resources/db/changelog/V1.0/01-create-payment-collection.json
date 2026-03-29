@@ -1,0 +1,31 @@
+{
+  "databaseChangeLog": [
+    {
+      "changeSet": {
+        "id": "01",
+        "author": "payment-service",
+        "changes": [
+          {
+            "createCollection": {
+              "collectionName": "payment"
+            }
+          },
+          {
+            "createIndex": {
+              "collectionName": "payment",
+              "keys": "{ \"order_id\": 1 }",
+              "options": "{ \"name\": \"idx_payment_order_id\" }"
+            }
+          },
+          {
+            "createIndex": {
+              "collectionName": "payment",
+              "keys": "{ \"user_id\": 1 }",
+              "options": "{ \"name\": \"idx_payment_user_id\" }"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
