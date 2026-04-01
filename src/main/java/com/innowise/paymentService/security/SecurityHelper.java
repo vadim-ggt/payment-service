@@ -1,0 +1,43 @@
+package com.innowise.paymentService.security;
+
+import com.innowise.paymentService.dao.PaymentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.stereotype.Component;
+
+import java.util.UUID;
+
+@Component("securityHelper")
+@RequiredArgsConstructor
+public class SecurityHelper {
+
+    private final PaymentRepository paymentRepository;
+
+    public boolean isPaymentOwner(String paymentId) {
+        UUID userIdFromToken = getUserIdFromToken();
+        if (userIdFromToken == null) return false;
+
+        return paymentRepository.findById(paymentId)
+                .map(payment -> payment.getUserId().equals(userIdFromToken))
+                .orElse(false);
+    }
+
+    public boolean isPaymentOwnerByUser(UUID userId) {
+        UUID userIdFromToken = getUserIdFromToken();
+        return userIdFromToken != null && userIdFromToken.equals(userId);
+    }
+
+    private UUID getUserIdFromToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication instanceof JwtAuthenticationToken token) {
+            String sub = token.getToken().getSubject();
+            if (sub != null) {
+                return UUID.fromString(sub);
+            }
+        }
+        return null;
+    }
+}

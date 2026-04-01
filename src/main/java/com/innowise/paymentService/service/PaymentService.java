@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public interface PaymentService {
 
@@ -19,13 +20,13 @@ public interface PaymentService {
 
     void deletePayment(String id);
 
-    Page<GetPaymentDto> getPaymentsByUserId(Long userId, Pageable pageable);
+    Page<GetPaymentDto> getPaymentsByUserId(UUID userId, Pageable pageable);
 
     Page<GetPaymentDto> getPaymentsByOrderId(Long orderId, Pageable pageable);
 
     Page<GetPaymentDto> getPaymentsByStatus(PaymentStatus status, Pageable pageable);
 
-    BigDecimal getTotalSumForUser(Long userId, LocalDateTime from, LocalDateTime to);
+    BigDecimal getTotalSumForUser(UUID userId, LocalDateTime from, LocalDateTime to);
 
     BigDecimal getTotalSumForAll(LocalDateTime from, LocalDateTime to);
 }

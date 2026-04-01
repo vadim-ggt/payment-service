@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @Builder
@@ -24,7 +25,7 @@ public class Payment {
     private String id;
 
     @Field("user_id")
-    private Long userId;
+    private UUID userId;
 
     @Field("order_id")
     private Long orderId;

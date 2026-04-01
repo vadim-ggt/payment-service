@@ -5,9 +5,11 @@ import com.innowise.paymentService.dao.PaymentRepository;
 import com.innowise.paymentService.dto.CreatePaymentDto;
 import com.innowise.paymentService.dto.GetPaymentDto;
 import com.innowise.paymentService.dto.PaymentTotalResult;
+import com.innowise.paymentService.dto.event.PaymentEventDto;
 import com.innowise.paymentService.entity.Payment;
 import com.innowise.paymentService.entity.PaymentStatus;
 import com.innowise.paymentService.exception.PaymentNotFoundException;
+import com.innowise.paymentService.kafka.PaymentProducer;
 import com.innowise.paymentService.mapper.payment.CreatePaymentMapper;
 import com.innowise.paymentService.mapper.payment.GetPaymentMapper;
 import com.innowise.paymentService.service.PaymentService;
@@ -19,14 +21,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
+
     private final PaymentRepository paymentRepository;
     private final CreatePaymentMapper createPaymentMapper;
     private final GetPaymentMapper getPaymentMapper;
     private final RandomNumberClient randomNumberClient;
+    private final PaymentProducer paymentProducer;
 
     @Override
     public GetPaymentDto createPayment(CreatePaymentDto dto) {
@@ -43,6 +48,15 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         Payment savedPayment = paymentRepository.save(payment);
+        PaymentEventDto eventDto = new PaymentEventDto(
+                savedPayment.getId(),
+                savedPayment.getOrderId(),
+                savedPayment.getUserId(),
+                savedPayment.getStatus().name(),
+                savedPayment.getPaymentAmount()
+        );
+        paymentProducer.sendPaymentCreatedEvent(eventDto);
+
         return getPaymentMapper.toDto(savedPayment);
     }
 
@@ -64,7 +78,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Page<GetPaymentDto> getPaymentsByUserId(Long userId, Pageable pageable) {
+    public Page<GetPaymentDto> getPaymentsByUserId(UUID userId, Pageable pageable) {
         return paymentRepository.findByUserId(userId, pageable).map(getPaymentMapper::toDto);
     }
 
@@ -79,7 +93,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public BigDecimal getTotalSumForUser(Long userId, LocalDateTime from, LocalDateTime to) {
+    public BigDecimal getTotalSumForUser(UUID userId, LocalDateTime from, LocalDateTime to) {
         PaymentTotalResult result = paymentRepository.sumPaymentInPeriodForUser(userId, from, to);
         return (result != null && result.total() != null) ? result.total() : BigDecimal.ZERO;
     }

@@ -10,10 +10,11 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.UUID;
 
 public interface PaymentRepository extends MongoRepository<Payment, String> {
 
-    Page<Payment> findByUserId(Long userId, Pageable pageable);
+    Page<Payment> findByUserId(UUID userId, Pageable pageable);
 
     Page<Payment> findByOrderId(Long orderId, Pageable pageable);
 
@@ -25,7 +26,7 @@ public interface PaymentRepository extends MongoRepository<Payment, String> {
             "{ $match: { user_id: ?0, paymentDate: { $gte: ?1, $lte: ?2 } } }",
             "{ $group: { _id: null, total: { $sum: '$payment_amount' } } }"
     })
-    PaymentTotalResult sumPaymentInPeriodForUser(Long userId, LocalDateTime from, LocalDateTime to);
+    PaymentTotalResult sumPaymentInPeriodForUser(UUID userId, LocalDateTime from, LocalDateTime to);
 
     @Aggregation(pipeline = {
             "{ $match: { paymentDate: { $gte: ?0, $lte: ?1 } } }",

@@ -1,10 +1,14 @@
 package com.innowise.paymentService.client;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class RandomNumberClient {
 
     private final RestClient restClient = RestClient.create();
@@ -24,8 +28,9 @@ public class RandomNumberClient {
                 return Integer.parseInt(response.trim());
             }
         } catch (Exception e) {
-            System.err.println("External API failed: " + e.getMessage());
+            log.error("External API failed, using fallback random: {}", e.getMessage());
         }
-        return 1;
+
+        return 0;
     }
 }
